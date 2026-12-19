@@ -3,7 +3,7 @@ const pack=(f)=>'data:'+({webp:'image/webp',jpg:'image/jpeg',mp4:'video/mp4',wof
 require('child_process').execFileSync('node_modules/.bin/esbuild',['app.js','--bundle','--minify','--legal-comments=inline','--outfile=site/app.js'])
 let data={}
 for(let f of fs.readdirSync('site'))if(/^(dish|cup|letter|stop-)/.test(f))data[f]=pack(f)
-let css=read('style.css').replace('dm.woff2',pack('dm.woff2')).replace('fire.webp',pack('fire.webp'))
+let css=read('style.css').replace(/url\(([^)]+\.(?:woff2|webp|jpg))\)/g,(_,f)=>'url('+pack(f)+')')
 let js='window.assets='+JSON.stringify(data)+';'+read('app.js')+'\n/*'+['three','lenis'].map(n=>fs.readFileSync('node_modules/'+n+'/LICENSE','utf8')).join('\n')+fs.readFileSync('site/font-license.txt','utf8')+'*/'
 let h=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>').replace(/src="([^"]+\.(?:webp|jpg|mp4))"/g,(_,f)=>'src="'+pack(f)+'"').replace('<script src="app.js"></script>',()=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>')
 new Function(h.split('<script>')[1].split('</script>')[0])

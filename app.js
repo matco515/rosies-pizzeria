@@ -3,15 +3,17 @@ import {gsap} from 'gsap'
 import {stage} from './model.js'
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s)),reduce=matchMedia('(prefers-reduced-motion: reduce)'),clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
 const media=window.assets||{},src=f=>media[f]||f
-const pies=[['The Pepperoni',18,'Cup-and-char pepperoni, whole-milk mozzarella and crushed tomatoes.'],['Margherita',16,'Fresh mozzarella, tomato, torn basil and olive oil.'],['Half & Half',19,'Pepperoni on one side, Margherita on the other.']]
+const pies=[['The Pepperoni',18,'Cup-and-char pepperoni, whole-milk mozzarella and crushed tomatoes.',['Cup-and-char pepperoni','Whole-milk mozzarella','Crushed tomatoes']],['Margherita',16,'Fresh mozzarella, tomato, torn basil and olive oil.',['Fresh mozzarella','Tomato','Torn basil','Olive oil']],['Half & Half',19,'Pepperoni on one side, Margherita on the other.',['Pepperoni half','Margherita half','Shared tomato sauce']]]
 const food=[['Sunday Meatballs',12,'Three beef and pork meatballs, slow-simmered marinara, fresh basil and a snowfall of Parmesan.'],['Baked Rigatoni',21,'Ridged pasta, Sunday sauce and pockets of ricotta under a golden lid of mozzarella.'],['Garlic Knots',8,'Twists of pizza dough tossed in garlic butter and parsley. Warm marinara for dipping.'],['Rosie’s Tiramisu',9,'Espresso-soaked ladyfingers, whipped mascarpone and a thick dusting of cocoa.']]
-$('#specials').innerHTML=[0,1,3,2].map((j,i)=>`<section class="special" id="dish${j}"><div class="copy"><small>House favorites &nbsp; / &nbsp; 0${i+2}</small><h2 data-type="${10+j*2}">${food[j][0]}</h2><p>${food[j][2]}</p><span class="price">$${food[j][1]}</span><button data-menu class="link">Dinner menu ↗</button></div><div class="plate"><img src="${src('dish'+j+'.webp')}" alt="${food[j][0]}"></div></section>`).join('')
+const ico=n=>`<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`
+const dishIco=['bowl-food','cooking-pot','pizza','cookie']
+$('#specials').innerHTML=[0,1,3,2].map((j,i)=>`<section class="special" id="dish${j}"><div class="copy"><small>${ico(dishIco[j])}<span>0${i+2} · House favorite</span></small><h2 data-type="${10+j*2}">${food[j][0]}</h2><p>${food[j][2]}</p><span class="price">$${food[j][1]}</span><button data-menu class="link"><span>Dinner menu</span>${ico('arrow-up-right')}</button></div><div class="plate"><img src="${src('dish'+j+'.webp')}" alt="${food[j][0]}"></div></section>`).join('')
 function lettering(el,n,label){
  el.className='art';el.setAttribute('aria-label',label);el.innerHTML=[n,n+1].map(i=>'<img alt="" src="'+src('letter'+i+'.webp')+'">').join('')
 }
 all('[data-type]').forEach(e=>lettering(e,+e.dataset.type,e.textContent))
 const item=(d,n)=>`<button data-pick="${n}"><strong>${d[0]}<i></i>$${d[1]}</strong><em>${d[2]}</em></button>`
-$('#columns').innerHTML='<div><h3>For the table</h3>'+item(food[2],2)+item(food[0],0)+'<h3>From the oven</h3>'+item(food[1],1)+'</div><div><h3>Hand-stretched pies</h3>'+pies.map((d,i)=>item(d,10+i)).join('')+'<h3>Dolci</h3>'+item(food[3],3)+'</div>'
+$('#columns').innerHTML='<div><h3>'+ico('fork-knife')+'For the table</h3>'+item(food[2],2)+item(food[0],0)+'<h3>'+ico('oven')+'From the oven</h3>'+item(food[1],1)+'</div><div><h3>'+ico('pizza')+'Hand-stretched pies</h3>'+pies.map((d,i)=>item(d,10+i)).join('')+'<h3>'+ico('cookie')+'Dolci</h3>'+item(food[3],3)+'</div>'
 // ── The walk ───────────────────────────────────────────────────────────────
 // One continuous route through Rosie’s, scrubbed by scroll. Each stop rests on
 // a sharp still. Each leg between two stops scrubs a clip. A leg with no clip
@@ -62,16 +64,19 @@ $('#stops').innerHTML=stops.map(s=>`<button aria-label="${s.label}"></button>`).
 const rooms=all('#rooms img'),dots=all('#stops button')
 dots.forEach((b,i)=>b.onclick=()=>move(i))
 $('#walk').onclick=()=>active===TABLE?cook(0):move(active+1)
-$('#skip').onclick=()=>cook(0)
+$('#skip').onclick=()=>cook(.94)
 function openDialog(id){$('dialog[open]')?.close();$(id).showModal();$(id).scrollTop=0}
 all('[data-menu]').forEach(b=>b.onclick=()=>openDialog('#menu'))
 all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 all('dialog').forEach(d=>d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}})
 $('#story').onclick=()=>openDialog('#about')
-function choose(i){selected=i;dirty=true;step=-1;all('#choices button').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)})}
-all('#choices button').forEach((b,i)=>b.onclick=()=>choose(i))
-all('[data-pick]').forEach(b=>b.onclick=()=>{let n=+b.dataset.pick;$('#menu').close();if(n>=10){choose(n-10);cook(.96)}else go($('#dish'+n).offsetTop)})
+$('#choices').innerHTML=pies.map((d,i)=>`<button type="button" data-pie="${i}" aria-pressed="false"><span><strong>${d[0]}</strong><em>${d[3].join(' · ')}</em></span><b>$${d[1]}</b></button>`).join('')
+function showTops(){$('#tops').innerHTML=pies[selected][3].map(t=>`<li>${t}</li>`).join('')}
+function choose(i,preview=false){selected=i;dirty=true;step=-1;all('#choices button').forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)});showTops();if(preview)cook(.94)}
+all('#choices button').forEach((b,i)=>b.onclick=()=>choose(i,true))
+all('[data-pick]').forEach(b=>b.onclick=()=>{let n=+b.dataset.pick;$('#menu').close();if(n>=10){choose(n-10,true)}else go($('#dish'+n).offsetTop)})
 $('#step').onclick=()=>step<3?cook([.32,.61,.94][step]):go($('#oven').offsetTop)
+all('#steps button').forEach(b=>b.onclick=()=>{const n=+b.dataset.cook;n<3?cook([.02,.32,.61][n]):cook(.94)})
 choose(0)
 let cups=[0,1,2].map(i=>{let im=new Image();im.src=src('cup'+i+'.webp');return im})
 try{model=stage($('#pie'),still,cups)}catch{}
@@ -97,16 +102,22 @@ function paint(){
  rooms.forEach((img,k)=>{const p=clamp(a-k+1);img.style.opacity=k===0?1:flat?+(n>=k):shown&&k===i+1?smooth((p-.88)/.06):smooth((p-.25)/.5)})
  if(n!==active){
  active=n;lobby.classList.toggle('table',n===TABLE);dots.forEach((b,k)=>b.classList.toggle('on',n===k))
- if(stops[n].head){$('.lead small').textContent=stops[n].small;lettering($('h1'),stops[n].type,stops[n].head)}
- $('.lead button').textContent=n===TABLE?'Open the menu ↗':'Explore the menu ↗'
- $('#walk').textContent=n===TABLE?'Into the kitchen ↓':n===0?'Scroll inside ↓':'Keep walking ↓'
+ if(stops[n].head){$('.lead small span').textContent=stops[n].small;lettering($('h1'),stops[n].type,stops[n].head)}
+ $('.lead button span').textContent=n===TABLE?'Open the menu':'Explore the menu'
+ $('#walk span').textContent=n===TABLE?'Into the kitchen':n===0?'Scroll inside':'Keep walking'
  }
  show($('.lead'),near(n))
  $('header').classList.toggle('light',scrollY>home.offsetHeight-55)
  let k=clamp((scrollY-kitchen.offsetTop)/range(kitchen)),q=Math.round(k*3),v=flat?4+q:4+Math.min(3,k*3.28)
  if(q!==step){
- step=q;$('#recipe').textContent=['Our dough rests overnight. We stretch it by hand and leave a little extra around the rim.','A ladle of crushed tomatoes and a slow spiral from the center out.',pies[selected][2],pies[selected][0]+'  ·  $'+pies[selected][1]+'  —  '+pies[selected][2]][q]
- $('#step').textContent=['Add sauce ↓','Layer the toppings ↓','Bake the pie ↓','Peek inside the oven ↓'][q]
+ step=q
+ // PLACEHOLDER: confirm flour mill, tomato supplier, and cheese producer before publishing.
+ const copy=['Our dough rests overnight. We stretch it by hand and leave a little extra around the rim.','A ladle of crushed tomatoes and a slow spiral from the center out.',pies[selected][2],pies[selected][0]+'  ·  $'+pies[selected][1]+'  —  '+pies[selected][2]]
+ const source=['High-protein flour. Overnight rest.','Crushed tomatoes, salted and cooked down.','Whole-milk mozzarella, then the chosen toppings.','Watch the rim. The pie is ready when the edges curl.']
+ $('#recipe').textContent=copy[q]
+ $('#source').textContent=source[q]
+ $('#step span').textContent=['Add sauce','Layer the toppings','Bake the pie','Peek inside the oven'][q]
+ all('#steps button').forEach((b,i)=>b.classList.toggle('on',i===q))
  if(!flat)gsap.fromTo('#recipe',{opacity:.25},{opacity:1,duration:.32})
  }
  still[1].style.opacity=smooth(v-4);still[2].style.opacity=selected===1?0:smooth(v-6);still[3].style.opacity=selected===0?0:smooth(v-6);still[3].style.clipPath=selected===2?'inset(0 0 0 50%)':'none'
