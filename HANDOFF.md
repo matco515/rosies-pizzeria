@@ -35,36 +35,29 @@ const legs=[ {clip, from, to}, ... ]   // one leg between each pair of stops
 - Clips are fetched as blobs so every frame is seekable. Near the end of a leg the clip fades to the next stop’s still, so the resting image is always the sharp one.
 - Reduced-motion users get the stills only.
 
-Both legs currently play cuts of the old 630p `walk.mp4`, and the three stills are the old dark ones. They are placeholders.
+## Step 1: the new stills and clips (done)
 
-## Step 1: put the new stills and clips in
+The new art was generated in Higgsfield on 19 December 2026 and is wired in:
 
-The new art was generated in Higgsfield (account library, 19 December 2026):
-
-| File to save as | What it is |
+| File | What it is |
 |---|---|
 | `site/stop-outside.jpg` | Storefront at dusk: white brick end unit, black steel windows, red awning, lit "Rosie’s Pizzeria" sign, olive trees |
 | `site/stop-dining.jpg` | Large dining room: white brick, red booths both sides, green tile band, marble bar, gallery wall, open kitchen and oven at the back |
 | `site/stop-table.jpg` | Seated at a booth looking down at the cream Rosie’s menu on an oak table |
-| `site/kitchen.jpg` | Two cooks at the marble pass, one stretching dough, brick oven behind |
-| `site/leg1.mp4` | Sidewalk, through the doors, into the dining room (10s) |
-| `site/leg2.mp4` | Down the dining room to the table and menu (10s) |
+| `site/kitchen.jpg` | Two cooks at the marble pass, one stretching dough, brick oven behind. Not used on the page yet |
+| `site/leg1.mp4`, `site/leg1-m.mp4` | Sidewalk, through the doors, into the dining room (10s). Desktop at 1888 wide, phone at 1280 wide |
+| `site/leg2.mp4`, `site/leg2-m.mp4` | Down the dining room to the table and menu (10s) |
 
-Both legs exist as 480p drafts. Upgrade each to 1080p in Higgsfield before downloading. Do not ship 480p.
-
-Convert stills to JPEG at 2560 wide, quality 85. Encode every clip for scrubbing:
+The clips are encoded for scrubbing with a short keyframe interval. If you re-encode or add a clip, keep that:
 
 ```bash
-ffmpeg -i raw-leg1.mp4 -an -vf "scale=1920:-2,unsharp=3:3:0.4" \
-  -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p \
-  -g 8 -keyint_min 8 -sc_threshold 0 -movflags +faststart site/leg1.mp4
+ffmpeg -i raw.mp4 -an -vf "unsharp=3:3:0.4" -c:v libx264 -preset medium -crf 24 \
+  -pix_fmt yuv420p -g 10 -keyint_min 10 -sc_threshold 0 -movflags +faststart site/legN.mp4
 ```
 
-The short keyframe interval (`-g 8`) is what makes seeking smooth. Do not use the default.
+The phone clips are lighter encodes of the same 16:9 footage, not true 9:16 renders. The standalone `Rosies-Pizzeria-3D.html` embeds the stills only, so it crossfades between stops instead of playing the film.
 
-Then in `app.js` point the three stops at the new stills, set `legs=[{clip:'leg1.mp4'},{clip:'leg2.mp4'}]`, and add the new file names to the asset pattern in `build.cjs`. Remove `walk.mp4`, `0.jpg`–`3.jpg` once nothing references them.
-
-The new interior is bright. The headline type over the walk is cream, so check contrast at each stop and strengthen the dark scrim (`#lobby:after`) or switch that stop’s type to dark ink.
+The new interior is bright and the headline type over the walk is cream. Check contrast at each stop; strengthen the dark scrim (`#lobby:after`) or switch a stop’s type to dark ink if it is weak.
 
 ## Step 2: restyle the rest of the site
 
@@ -86,7 +79,7 @@ https://motionsites.ai/design/croissant-story (the "Crumb" bakery template). Tak
 
 Apply it to:
 
-- **Kitchen.** Open with `kitchen.jpg` (or a short kitchen clip) so the visitor sees the cooks. Then the pizza builds on a light backdrop: dough, sauce, cheese, toppings. The existing 3D pizza builder already does this motion. Restyle it; do not replace it. Each step gets a bold line and a sourcing note.
+- **Kitchen.** Open with `site/kitchen.jpg` (or a short kitchen clip) so the visitor sees the cooks. Then the pizza builds on a light backdrop: dough, sauce, cheese, toppings. The existing 3D pizza builder already does this motion. Restyle it; do not replace it. Each step gets a bold line and a sourcing note.
 - **Dishes.** One section per dish in the same style, each with a sourcing note. The site should have several of these.
 
 ### Reference 2, for shapes and typography

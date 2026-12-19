@@ -20,12 +20,14 @@ $('#columns').innerHTML='<div><h3>For the table</h3>'+item(food[2],2)+item(food[
 // The clip must start on the previous stop’s still and end on the next one’s.
 // Add clipMobile / stillMobile for the 9:16 phone chain.
 const stops=[
- {label:'Outside',still:'0.jpg',alt:'Rosie’s glowing storefront',small:'Youngstown, Ohio',head:'A slice of home.',type:0,dwell:.4},
- {label:'Dining room',still:'2.jpg',alt:'Red booths beside the brick oven',small:'The dining room',head:'Your favorite booth.',type:4,dwell:.4},
- {label:'Your table',still:'3.jpg',alt:'Your menu at the table',dwell:.6}
+ {label:'Outside',still:'stop-outside.jpg',alt:'Rosie’s storefront at dusk',small:'Youngstown, Ohio',head:'A slice of home.',type:0,dwell:.4},
+ {label:'Dining room',still:'stop-dining.jpg',alt:'The dining room, with red booths and the open kitchen at the back',small:'The dining room',head:'Your favorite booth.',type:4,dwell:.4},
+ {label:'Your table',still:'stop-table.jpg',alt:'Your menu at the table',dwell:.6}
 ]
-// Placeholders: both legs are cut from the old 630p film. Swap in {clip:'leg1.mp4'} and {clip:'leg2.mp4'}.
-const legs=[{clip:'walk.mp4',from:0,to:8},{clip:'walk.mp4',from:8,to:12}]
+// clipMobile is a lighter 720p encode of the same 16:9 clip. Replace it with a true 9:16 render when one exists.
+const legs=[{clip:'leg1.mp4',clipMobile:'leg1-m.mp4'},{clip:'leg2.mp4',clipMobile:'leg2-m.mp4'}]
+// The standalone HTML file embeds the stills but not the clips, so its legs crossfade.
+if(window.assets)legs.forEach((leg,i)=>{if(!(leg.clip in media))legs[i]=null})
 const TRAVEL=.8,TABLE=2,phone=matchMedia('(max-aspect-ratio:4/5)').matches
 let span=0;stops.forEach((s,i)=>{s.at=span;span+=s.dwell+(i<stops.length-1?TRAVEL:0)})
 let lenis,active=-1,selected=0,model,step=0,dirty=true
