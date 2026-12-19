@@ -1,0 +1,12 @@
+# Rosie’s Pizzeria
+
+Open Rosies-Pizzeria-3D.html for the self-contained interactive prototype. The latest design includes the dinner menu, four house favorites, the optional entrance film, a draggable pizza and a visit planner. Prices and hours are examples. The reservation form only saves a local plan.
+
+## Development
+
+Run `npm start` with Python 3 available to preview the prebuilt website at http://127.0.0.1:8080. Run `npm install` before using `npm test` and `npm run build`. The tests use a simulated document. Check rendering and interactions in a browser as well.
+
+- Edit app.js for the menu, scroll behavior and visit planner, and model.js for Three.js geometry and interaction.
+- Edit site/index.html and site/style.css for the layout and styles. The other site assets include the custom lettering, food photography and walk.mp4.
+- The build regenerates site/app.js and the standalone HTML file. The models folder contains two sample GLBs for the pizza viewer.
+- Rosies-Dinner-Menu.png is a separate print preview.

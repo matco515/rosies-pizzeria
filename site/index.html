@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rosie’s • Youngstown, Ohio</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><nav><button data-menu>Menu</button><a href="#kitchen">House favorites</a></nav><a href="#home" class="logo"><img src="mark.webp" alt="Rosie’s"></a><nav><a href="#visit">Hours</a><button class="btn" data-book>Reserve a table</button></nav></header>
+<main>
+<section id="home"><div id="lobby" class="pin">
+<div id="rooms"><img src="0.jpg" alt="Rosie’s glowing storefront"><img src="1.jpg" alt="The host stand"><img src="2.jpg" alt="Red booths beside the brick oven"><img src="3.jpg" alt="Your menu at the table"></div>
+<video id="tour" muted playsinline preload="metadata" src="walk.mp4"></video>
+<div class="lead"><small>Youngstown, Ohio</small><h1 data-type="0">A slice of home.</h1><button class="btn" data-menu>Explore the menu <b>↗</b></button></div>
+<button id="paper" data-menu aria-label="Open dinner menu"></button>
+<div class="controls"><div id="modes"><button id="play">▷ &nbsp; Play tour</button><button id="mode" aria-pressed="false">Scroll film</button></div><button id="walk">Scroll inside ↓</button><div id="stops"></div></div>
+</div></section>
+<section id="kitchen"><div class="pin kitchen">
+<div class="copy"><small>House favorites &nbsp; / &nbsp; 01</small><h2 data-type="6">Made by hand.</h2><div id="choices"><button>Pepperoni</button><button>Margherita</button><button>Half & Half</button></div><p id="recipe"></p><button id="step" class="link">Next step ↓</button></div>
+<div class="dish"><div id="pie"><div id="still"><img src="p0.webp" alt="Dough"><img src="p1.webp" alt="Tomato sauce"><img src="p2.webp" alt="Pepperoni"><img src="p3.webp" alt="Margherita"></div></div>
+<div id="turn">Drag to turn <span>⟷</span> <button id="import">Try a GLB</button><input type="file" accept=".glb" hidden><button hidden id="reset">Reset</button></div></div>
+</div></section>
+<section id="oven"><div><small>From the brick oven</small><h2 data-type="8">Into the oven.</h2><p>Watch for the edges to curl. That’s when the pepperoni gets its crunch.</p><button data-menu class="btn">See all the pies ↗</button></div></section>
+<div id="specials"></div>
+</main>
+<footer id="visit"><section><div><small>Youngstown, Ohio</small><h2 data-type="18">Pull up a chair.</h2><button class="btn" data-book>Reserve a table ↗</button></div>
+<div class="hours"><h3>Dining hours</h3><p>Monday <span>Closed</span></p><p>Tuesday – Thursday <span>4 – 9 pm</span></p><p>Friday & Saturday <span>4 – 10 pm</span></p><p>Sunday <span>Noon – 8 pm</span></p><em>Sample hours · Eastern time</em></div></section>
+<div class="end"><button data-menu>Dinner menu</button><button id="story">Our story</button><a href="#home">Back to top ↑</a></div></footer>
+<dialog id="menu" data-lenis-prevent aria-label="Dinner menu"><button class="close" aria-label="Close">×</button><img class="stamp" src="mark.webp" alt="Rosie’s"><small>Youngstown • Ohio</small><h2>Dinner Menu</h2><div id="columns"></div><button data-book class="btn">Reserve a table ↗</button></dialog>
+<dialog id="booking" data-lenis-prevent aria-label="Reserve a table"><button class="close" aria-label="Close">×</button><small>Rosie’s • Youngstown</small><h2>Reserve a table</h2><p>Plan a visit using our sample hours. This demo saves your selections on this device only. It doesn’t book a table.</p>
+<form><label>Party size<select name="guests"></select></label><label>Date<input type="date" name="date" required></label><label>Time in Youngstown<select name="time" required></select></label><p id="note" role="status"></p><button class="btn" type="submit">Save visit plan</button></form></dialog>
+<dialog id="about" data-lenis-prevent><button class="close" aria-label="Close">×</button><small>Our story</small><h2>Sunday at Rosie’s</h2><p>Half the family wanted crisp little cups of pepperoni. The other half wanted fresh basil and mozzarella. Rosie drew a line through the flour on the counter. That’s how we got our first half-and-half pie.</p><button data-menu class="btn">Explore the menu ↗</button></dialog>
+<script src="app.js"></script></body></html>
