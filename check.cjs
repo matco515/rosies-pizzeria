@@ -7,7 +7,7 @@ for(let d of document.querySelectorAll('dialog')){d.showModal=()=>d.setAttribute
 const gsap={fromTo(){}},scrollY=0,innerHeight=720,addEventListener=()=>{},requestAnimationFrame=()=>{},matchMedia=()=>({matches:true,addEventListener(){}}),Image=window.Image,IntersectionObserver=class{observe(){}},stage=()=>({draw(){}}),scrollTo=()=>{}
 eval(fs.readFileSync('app.js','utf8').replace(/^import .*$/gm,'')+`
 for(let id of ['#home','#kitchen']){$(id).offsetHeight=2448;$(id).firstElementChild.offsetHeight=720;$(id).offsetTop=id==='#home'?0:2448}
-paint();assert.equal(rooms.length,3);assert.equal(dots.length,3);assert.equal(where().i,0);assert.equal(all('[data-pick]').length,7);assert.equal(all('.special').length,4);assert.equal(all('#choices button').length,3);assert.equal($('#tops').children.length,3);assert.equal($('#dish1 h2').getAttribute('aria-label'),'Baked Rigatoni');assert.equal($('#dish1 h2 em').textContent,'Rigatoni')
+paint();assert.equal(rooms.length,3);assert.equal(dots.length,3);assert.equal(where().i,0);assert.equal(all('[data-pick]').length,7);assert.equal(all('.special').length,4);assert.equal(all('#choices button').length,3);assert.equal($('#tops').children.length,3);assert.equal($('#dish1 h2').getAttribute('aria-label'),'Baked Rigatoni');assert.equal($('#dish1 h2 em').textContent,'Rigatoni');assert.equal(all('a[href="tel:+13305550184"]').length,2);assert.match($('footer address').textContent,/412 West Federal Street/)
 for(const b of all('[data-pick]')){openDialog('#menu');b.onclick();assert(!$('dialog[open]'))}
 $('[data-book]').onclick();assert($('#booking').hasAttribute('open'))
 const sample=new Date('2026-12-17T12:00:00Z')

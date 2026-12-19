@@ -116,6 +116,13 @@ h2,h3{font:600 46px/1.05 var(--serif);letter-spacing:-.03em}
 .price{font:italic 600 30px var(--serif);margin-right:18px}
 footer{position:relative;background:var(--green);color:var(--paper)}
 footer section{padding-block:16vh 10vh}
+address{font-style:normal}
+.contact{margin:16px 0 20px;display:grid;gap:6px}
+.contact p{margin:0;max-width:none;color:var(--paper)}
+.contact a,.menu-contact a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:650}
+.contact a{color:var(--gold)}
+.menu-contact{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;margin:0 0 16px;color:var(--ink)}
+.menu-contact a{color:var(--red)}
 .hours{width:min(40%,420px);padding:28px 26px;color:var(--ink)}
 .hours h3{display:flex;align-items:center;gap:10px;font-size:32px;margin-bottom:18px}
 .hours p{display:flex;justify-content:space-between;max-width:none;gap:1em;padding-bottom:15px;border-bottom:1px solid #a4281c33;margin:0 0 12px}
@@ -164,8 +171,8 @@ header nav:last-child{margin-left:auto}
 .kitchen,.special,.special:nth-child(odd),footer section{flex-direction:column-reverse;justify-content:center;gap:3vh;padding:80px 7vw 46px}
 .copy,.hours,.kitchen .copy{width:100%}
 .dish,.plate{width:min(80vw,41svh)}
-.kitchen{padding-block:76px 10px;gap:.8vh}
-.kitchen .dish{width:min(46vw,20svh)}
+.kitchen{padding-block:72px 8px;gap:.5vh}
+.kitchen .dish{width:min(62vw,28svh)}
 .kitchen h2{font-size:min(8.4vw,4.4svh);margin:.04em 0}
 .kitchen p{margin:.28em 0;font-size:14px}
 .kitchen .copy{padding:12px 12px 10px}
@@ -202,7 +209,7 @@ header .btn .ico{display:none}
 }
 @media(max-height:670px) and (max-width:760px){
 .kitchen{padding-block:70px 6px;gap:.4vh}
-.kitchen .dish,.dish{width:min(38vw,14svh)}
+.kitchen .dish,.dish{width:min(54vw,22svh)}
 .kitchen small,.pass,.kicker,.kitchen #tops,.kitchen #steps{display:none}
 .kitchen h2{font-size:min(8vw,4.2svh)}
 .kitchen .copy{padding:10px 10px 8px}
