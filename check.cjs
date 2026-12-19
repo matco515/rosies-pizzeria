@@ -5,10 +5,9 @@ for(let el of document.querySelectorAll('select')){el.add=o=>el.append(o);Object
 function Option(t,v){let el=document.createElement('option');el.textContent=t;el.value=v||t;return el}
 for(let d of document.querySelectorAll('dialog')){d.showModal=()=>d.setAttribute('open','');d.close=()=>d.removeAttribute('open')}
 const gsap={fromTo(){}},scrollY=0,innerHeight=720,addEventListener=()=>{},requestAnimationFrame=()=>{},matchMedia=()=>({matches:true,addEventListener(){}}),Image=window.Image,IntersectionObserver=class{observe(){}},stage=()=>({draw(){}}),scrollTo=()=>{}
-document.querySelector('video').pause=()=>{}
 eval(fs.readFileSync('app.js','utf8').replace(/^import .*$/gm,'')+`
-for(let id of ['#home','#kitchen']){$(id).offsetHeight=2200;$(id).firstElementChild.offsetHeight=720;$(id).offsetTop=id==='#home'?0:2200}
-paint();assert.equal(all('[data-pick]').length,7);assert.equal(all('.special').length,4)
+for(let id of ['#home','#kitchen']){$(id).offsetHeight=2448;$(id).firstElementChild.offsetHeight=720;$(id).offsetTop=id==='#home'?0:2448}
+paint();assert.equal(rooms.length,3);assert.equal(dots.length,3);assert.equal(where().i,0);assert.equal(all('[data-pick]').length,7);assert.equal(all('.special').length,4)
 for(const b of all('[data-pick]')){openDialog('#menu');b.onclick();assert(!$('dialog[open]'))}
 $('[data-book]').onclick();assert($('#booking').hasAttribute('open'))
 const sample=new Date('2026-12-17T12:00:00Z')
