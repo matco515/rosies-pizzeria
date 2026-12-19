@@ -12,29 +12,58 @@ function lettering(el,n,label){
 all('[data-type]').forEach(e=>lettering(e,+e.dataset.type,e.textContent))
 const item=(d,n)=>`<button data-pick="${n}"><strong>${d[0]}<i></i>$${d[1]}</strong><em>${d[2]}</em></button>`
 $('#columns').innerHTML='<div><h3>For the table</h3>'+item(food[2],2)+item(food[0],0)+'<h3>From the oven</h3>'+item(food[1],1)+'</div><div><h3>Hand-stretched pies</h3>'+pies.map((d,i)=>item(d,10+i)).join('')+'<h3>Dolci</h3>'+item(food[3],3)+'</div>'
-let filmMode=false,lenis,active=-1,selected=0,model,step=0,playing=false,dirty=true
-const tour=$('#tour'),home=$('#home'),kitchen=$('#kitchen'),still=all('#still img'),play=$('#play')
+// ── The walk ───────────────────────────────────────────────────────────────
+// One continuous route through Rosie’s, scrubbed by scroll. Each stop rests on
+// a sharp still. Each leg between two stops scrubs a clip. A leg with no clip
+// yet crossfades its two stills.
+// To drop in a finished 1080p leg, replace its entry with {clip:'leg3.mp4'}.
+// The clip must start on the previous stop’s still and end on the next one’s.
+// Add clipMobile / stillMobile for the 9:16 phone chain.
+const stops=[
+ {label:'Outside',still:'stop-outside.jpg',alt:'Rosie’s storefront at dusk',small:'Youngstown, Ohio',head:'A slice of home.',type:0,dwell:.4},
+ {label:'Dining room',still:'stop-dining.jpg',alt:'The dining room, with red booths and the open kitchen at the back',small:'The dining room',head:'Your favorite booth.',type:4,dwell:.4},
+ {label:'Your table',still:'stop-table.jpg',alt:'Your menu at the table',dwell:.6}
+]
+// clipMobile is a lighter 720p encode of the same 16:9 clip. Replace it with a true 9:16 render when one exists.
+const legs=[{clip:'leg1.mp4',clipMobile:'leg1-m.mp4'},{clip:'leg2.mp4',clipMobile:'leg2-m.mp4'}]
+// The standalone HTML file embeds the stills but not the clips, so its legs crossfade.
+if(window.assets)legs.forEach((leg,i)=>{if(!(leg.clip in media))legs[i]=null})
+const TRAVEL=.8,TABLE=2,phone=matchMedia('(max-aspect-ratio:4/5)').matches
+let span=0;stops.forEach((s,i)=>{s.at=span;span+=s.dwell+(i<stops.length-1?TRAVEL:0)})
+let lenis,active=-1,selected=0,model,step=0,dirty=true
+const home=$('#home'),lobby=$('#lobby'),kitchen=$('#kitchen'),still=all('#still img')
+home.style.height=(span+1)*100+'svh'
+$('#rooms').innerHTML=stops.map(s=>`<img src="${src(phone&&s.stillMobile||s.still)}" alt="${s.alt}">`).join('')
 function setup(){lenis?.destroy();lenis=reduce.matches?null:new Lenis({autoRaf:false,lerp:.145,wheelMultiplier:.92});dirty=true}
-setup();reduce.addEventListener('change',()=>{stop();setup()})
-function stop(){playing=false;tour.pause();tour.classList.remove('active');play.textContent='▷  Play tour';dirty=true}
-function go(top,instant=false){stop();if(lenis)lenis.scrollTo(top,{immediate:instant||Math.abs(scrollY-top)>innerHeight*1.8,duration:.82,easing:smooth});else scrollTo(0,top)}
-const range=e=>e.offsetHeight-e.firstElementChild.offsetHeight,move=n=>go(range(home)*n/3),cook=t=>go(kitchen.offsetTop+t*range(kitchen))
+setup();reduce.addEventListener('change',setup)
+function go(top,instant=false){if(lenis)lenis.scrollTo(top,{immediate:instant||Math.abs(scrollY-top)>innerHeight*1.8,duration:.82,easing:smooth});else scrollTo(0,top)}
+const range=e=>e.offsetHeight-e.firstElementChild.offsetHeight,spot=u=>home.offsetTop+range(home)*u/span
+const move=k=>go(spot(k===0?0:stops[k].at+stops[k].dwell/2)),cook=t=>go(kitchen.offsetTop+t*range(kitchen))
 all('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();go($(a.hash).offsetTop)})
-play.onclick=async()=>{if(playing){stop();return}playing=true;tour.currentTime=0;tour.classList.add('active');play.textContent='Ⅱ  Stop tour';dirty=true;try{await tour.play()}catch{stop();move(1)}}
-tour.onended=()=>{if(playing)go(range(home),true)}
-function syncFilm(){
- if(!filmMode||playing||reduce.matches||tour.error||tour.readyState<1||tour.seeking)return
- const target=Math.round(288*clamp(scrollY/range(home)))/24
- if(Math.abs(tour.currentTime-target)>.019)tour.currentTime=target
- tour.classList.add('active')
+// Clips load as blobs so every frame is seekable, whatever the server supports.
+const reel=new Map()
+function film(leg){
+ const file=phone&&leg.clipMobile||leg.clip;let f=reel.get(file)
+ if(!f){
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.setAttribute('aria-hidden','true')
+ f={v,ready:false};reel.set(file,f);$('#reel').append(v)
+ v.onseeked=v.onloadeddata=()=>{f.ready=v.readyState>1;dirty=true}
+ const url=src(file);fetch(url).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>v.src=URL.createObjectURL(b)).catch(()=>v.src=url)
+ }
+ return f
 }
-tour.onseeked=tour.onloadedmetadata=syncFilm
-$('#mode').onclick=()=>{stop();filmMode=!filmMode;$('#mode').setAttribute('aria-pressed',filmMode);$('#mode').textContent=filmMode?'Still scenes':'Scroll film';syncFilm()}
-for(const ev of ['wheel','touchmove','keydown'])addEventListener(ev,()=>{if(playing)stop()},{passive:true})
-const stops=['Outside','Entryway','Dining room','Your table']
-stops.forEach((label,i)=>{const b=document.createElement('button');b.ariaLabel=label;b.onclick=()=>move(i);$('#stops').append(b)})
-$('#walk').onclick=()=>active===3?cook(0):move(active+1)
-function openDialog(id){stop();$('dialog[open]')?.close();$(id).showModal();$(id).scrollTop=0}
+// Where the scroll is: resting at stop i (d = progress through its dwell) or t of the way along leg i.
+function where(){
+ const u=clamp(scrollY/range(home))*span,last=stops.length-1
+ for(let i=0;i<last;i++){const end=stops[i].at+stops[i].dwell;if(u<=end)return {i,d:clamp((u-stops[i].at)/stops[i].dwell),t:0};if(u<end+TRAVEL)return {i,d:1,t:(u-end)/TRAVEL}}
+ return {i:last,d:clamp((u-stops[last].at)/stops[last].dwell),t:0}
+}
+$('#stops').innerHTML=stops.map(s=>`<button aria-label="${s.label}"></button>`).join('')
+const rooms=all('#rooms img'),dots=all('#stops button')
+dots.forEach((b,i)=>b.onclick=()=>move(i))
+$('#walk').onclick=()=>active===TABLE?cook(0):move(active+1)
+$('#skip').onclick=()=>cook(0)
+function openDialog(id){$('dialog[open]')?.close();$(id).showModal();$(id).scrollTop=0}
 all('[data-menu]').forEach(b=>b.onclick=()=>openDialog('#menu'))
 all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 all('dialog').forEach(d=>d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}})
@@ -50,26 +79,35 @@ if(!model)$('#turn').hidden=true
 $('#import').onclick=()=>$('input[type=file]').click()
 $('input[type=file]').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{await model.load(f);$('#reset').hidden=false;cook(.97)}catch{alert('Choose an uncompressed GLB with embedded textures.')}e.target.value=''}
 $('#reset').onclick=()=>{model.load(null);$('#reset').hidden=true}
-const rooms=all('#rooms img'),dots=all('#stops button')
-const headlines=['A slice of home.','Come on in.','Your favorite booth.','Your table']
+function show(el,o){el.style.opacity=o;el.style.visibility=o>.01?'visible':'hidden';el.style.pointerEvents=o>.6?'':'none'}
 function paint(){
- syncFilm()
- let a=playing?Math.min(3,tour.currentTime/4):3*clamp(scrollY/range(home)),n=Math.round(a)
- rooms.forEach((img,i)=>img.style.opacity=i===0?1:reduce.matches?+(n>=i):smooth((a-i+.68)/.36))
- if(n!==active){
- active=n;$('#lobby').classList.toggle('table',n===3);dots.forEach((b,i)=>b.classList.toggle('on',n===i))
- $('.lead small').textContent=['Youngstown, Ohio','Welcome to Rosie’s','The dining room','Your table'][n];if(n!==3)lettering($('h1'),n*2,headlines[n])
- $('.lead button').textContent=n===3?'Open the menu ↗':'Explore the menu ↗'
- $('#walk').textContent=n===3?'House favorites ↓':'Scroll inside ↓'
- if(!reduce.matches)gsap.fromTo('.lead',{opacity:.2,marginTop:10},{opacity:1,marginTop:0,duration:.42,overwrite:true})
+ const {i,t}=where(),a=i+t,n=Math.round(a),flat=reduce.matches,near=k=>smooth(1-Math.abs(a-k)*2.4)
+ let shown=null
+ if(!flat){
+ legs.forEach((leg,j)=>{if(leg&&a>j-1.2&&a<j+2.2)film(leg)})
+ const leg=t>0&&legs[i]
+ if(leg){
+ const f=film(leg),v=f.v,from=leg.from||0,to=leg.to??v.duration
+ if(v.readyState>0&&!v.seeking&&to){const target=Math.round((from+(to-from)*t)*24)/24;if(Math.abs(v.currentTime-target)>.019)v.currentTime=target}
+ if(f.ready)shown=f
  }
- $('.lead').style.visibility=playing?'hidden':'visible'
+ }
+ // The clip covers the stills while travelling, then hands over to the next stop’s sharp still.
+ reel.forEach(f=>f.v.style.opacity=f===shown?smooth(t/.04)*(1-smooth((t-.92)/.08)):0)
+ rooms.forEach((img,k)=>{const p=clamp(a-k+1);img.style.opacity=k===0?1:flat?+(n>=k):shown&&k===i+1?smooth((p-.88)/.06):smooth((p-.25)/.5)})
+ if(n!==active){
+ active=n;lobby.classList.toggle('table',n===TABLE);dots.forEach((b,k)=>b.classList.toggle('on',n===k))
+ if(stops[n].head){$('.lead small').textContent=stops[n].small;lettering($('h1'),stops[n].type,stops[n].head)}
+ $('.lead button').textContent=n===TABLE?'Open the menu ↗':'Explore the menu ↗'
+ $('#walk').textContent=n===TABLE?'Into the kitchen ↓':n===0?'Scroll inside ↓':'Keep walking ↓'
+ }
+ show($('.lead'),near(n))
  $('header').classList.toggle('light',scrollY>home.offsetHeight-55)
- let t=clamp((scrollY-kitchen.offsetTop)/range(kitchen)),q=Math.round(t*3),v=reduce.matches?4+q:4+Math.min(3,t*3.28)
+ let k=clamp((scrollY-kitchen.offsetTop)/range(kitchen)),q=Math.round(k*3),v=flat?4+q:4+Math.min(3,k*3.28)
  if(q!==step){
  step=q;$('#recipe').textContent=['Our dough rests overnight. We stretch it by hand and leave a little extra around the rim.','A ladle of crushed tomatoes and a slow spiral from the center out.',pies[selected][2],pies[selected][0]+'  ·  $'+pies[selected][1]+'  —  '+pies[selected][2]][q]
  $('#step').textContent=['Add sauce ↓','Layer the toppings ↓','Bake the pie ↓','Peek inside the oven ↓'][q]
- if(!reduce.matches)gsap.fromTo('#recipe',{opacity:.25},{opacity:1,duration:.32})
+ if(!flat)gsap.fromTo('#recipe',{opacity:.25},{opacity:1,duration:.32})
  }
  still[1].style.opacity=smooth(v-4);still[2].style.opacity=selected===1?0:smooth(v-6);still[3].style.opacity=selected===0?0:smooth(v-6);still[3].style.clipPath=selected===2?'inset(0 0 0 50%)':'none'
  if(kitchen.getBoundingClientRect().top<innerHeight&&kitchen.getBoundingClientRect().bottom>0)model?.draw(v,selected)
@@ -77,7 +115,7 @@ function paint(){
 const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting&&!reduce.matches){gsap.fromTo(target.querySelector('.plate'),{rotation:-6,y:14},{rotation:0,y:0,duration:1.1,ease:'power2.out'});gsap.fromTo(target.querySelector('.copy'),{opacity:.2,y:14},{opacity:1,y:0,duration:.7});observer.unobserve(target)}}),{threshold:.2})
 all('.special').forEach(s=>observer.observe(s))
 let prev=-1;addEventListener('resize',()=>dirty=true)
-function tick(t){lenis?.raf(t);if(prev!==scrollY||playing||dirty){paint();prev=scrollY;dirty=false}requestAnimationFrame(tick)}
+function tick(t){lenis?.raf(t);if(prev!==scrollY||dirty){dirty=false;paint();prev=scrollY}requestAnimationFrame(tick)}
 requestAnimationFrame(tick)
 const form=$('form'),{guests,date,time}=form.elements,note=$('#note')
 const dayStamp=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)
