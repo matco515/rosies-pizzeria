@@ -8,8 +8,10 @@ const food=[['Sunday Meatballs',12,'Three beef and pork meatballs, slow-simmered
 const ico=n=>`<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`
 const dishIco=['bowl-food','cooking-pot','pizza','cookie']
 $('#specials').innerHTML=[0,1,3,2].map((j,i)=>`<section class="special" id="dish${j}"><div class="copy"><small>${ico(dishIco[j])}<span>0${i+2} · House favorite</span></small><h2 data-type="${10+j*2}">${food[j][0]}</h2><p>${food[j][2]}</p><span class="price">$${food[j][1]}</span><button data-menu class="link"><span>Dinner menu</span>${ico('arrow-up-right')}</button></div><div class="plate"><img src="${src('dish'+j+'.webp')}" alt="${food[j][0]}"></div></section>`).join('')
+const heads={0:['A slice of','home.'],4:['Your favorite','booth.'],8:['Into the','oven.'],10:['Sunday','meatballs'],12:['Baked','Rigatoni'],14:['Garlic','knots'],16:['Rosie’s','tiramisu'],18:['Pull up','a chair.']}
 function lettering(el,n,label){
- el.className='art';el.setAttribute('aria-label',label);el.innerHTML=[n,n+1].map(i=>'<img alt="" src="'+src('letter'+i+'.webp')+'">').join('')
+ const pair=heads[n]||[label,'']
+ el.className='art';el.setAttribute('aria-label',label);el.innerHTML='<span>'+pair[0]+'</span><em>'+pair[1]+'</em>'
 }
 all('[data-type]').forEach(e=>lettering(e,+e.dataset.type,e.textContent))
 const item=(d,n)=>`<button data-pick="${n}"><strong>${d[0]}<i></i>$${d[1]}</strong><em>${d[2]}</em></button>`
